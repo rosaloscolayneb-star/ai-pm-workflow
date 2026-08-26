@@ -1,0 +1,4 @@
+interface:
+  display_name: "产品需求文档评审"
+  short_description: "质检成品PRD并识别影响进入下一阶段的真实问题"
+  default_prompt: "使用 $review-ai-prd 评审现有PRD的产品口吻、完整性、阶段一致性和研发评审准备度；只评审，不代写结论。"

@@ -1,0 +1,4 @@
+interface:
+  display_name: "产品需求文档写作"
+  short_description: "编写可直接用于业务或研发评审的平台与智能体PRD"
+  default_prompt: "使用 $write-ai-prd 判断交付主体、主要评审对象和文档阶段，以产品经理口吻编写可直接评审的中文PRD。"

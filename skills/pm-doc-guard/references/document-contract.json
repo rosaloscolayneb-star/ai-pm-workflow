@@ -1,0 +1,162 @@
+{
+  "contract_version": "2.0.0",
+  "output_schema": "lint-result-schema.json",
+  "stage_order": ["draft", "review", "design-plan"],
+  "unresolved_values": ["-", "—", "–", "_", "/", "\\", ".", "N/A", "NA", "none", "null", "无", "不适用"],
+  "trace_destinations": ["REQ", "OQ", "HYP", "EXCLUDED"],
+  "transition_rules": {
+    "feature-spec": {
+      "design-plan": {
+        "source_prd_required": true,
+        "allowed_source_stages": ["design-plan"],
+        "approval_evidence_required": true
+      }
+    }
+  },
+  "document_types": {
+    "requirement-analysis": {
+      "display_name": "需求分析",
+      "detect_terms": ["决策摘要", "证据台账", "方案比较", "最小范围", "假设实验"],
+      "sections": [
+        {
+          "code": "SECTION-DECISION",
+          "name": "决策摘要",
+          "aliases": ["决策摘要", "分析结论", "需求结论"],
+          "severity": {"draft": "WARNING", "review": "ERROR", "design-plan": "ERROR"}
+        },
+        {
+          "code": "SECTION-EVIDENCE",
+          "name": "证据台账",
+          "aliases": ["证据台账", "证据与来源", "事实与假设"],
+          "severity": {"draft": "WARNING", "review": "ERROR", "design-plan": "ERROR"}
+        },
+        {
+          "code": "SECTION-ALTERNATIVES",
+          "name": "方案比较",
+          "aliases": ["方案比较", "方案对比", "替代方案"],
+          "severity": {"draft": "WARNING", "review": "ERROR", "design-plan": "ERROR"}
+        },
+        {
+          "code": "SECTION-SCOPE",
+          "name": "最小范围",
+          "aliases": ["最小范围", "需求范围", "最小可行范围"],
+          "severity": {"draft": "WARNING", "review": "ERROR", "design-plan": "ERROR"}
+        },
+        {
+          "code": "SECTION-EXPERIMENT",
+          "name": "假设实验",
+          "aliases": ["假设实验", "验证计划", "最低成本实验"],
+          "severity": {"draft": "INFO", "review": "WARNING", "design-plan": "WARNING"}
+        }
+      ]
+    },
+    "prd": {
+      "display_name": "产品需求文档",
+      "detect_terms": ["需求背景", "需求范围", "功能范围", "功能清单", "功能需求", "评审记录"],
+      "sections": [
+        {
+          "code": "SECTION-BACKGROUND",
+          "name": "需求背景",
+          "aliases": ["需求背景", "业务背景", "背景与目标"],
+          "severity": {"draft": "WARNING", "review": "ERROR", "design-plan": "ERROR"}
+        },
+        {
+          "code": "SECTION-SCOPE",
+          "name": "需求范围",
+          "aliases": ["需求范围", "本期范围", "范围与非目标"],
+          "severity": {"draft": "WARNING", "review": "ERROR", "design-plan": "ERROR"}
+        },
+        {
+          "code": "SECTION-FUNCTION-LIST",
+          "name": "功能清单",
+          "aliases": ["功能范围与清单", "功能清单", "功能范围"],
+          "severity": {"draft": "INFO", "review": "WARNING", "design-plan": "WARNING"}
+        },
+        {
+          "code": "SECTION-REQUIREMENTS",
+          "name": "功能需求",
+          "aliases": ["功能需求", "产品需求", "功能规则"],
+          "severity": {"draft": "WARNING", "review": "ERROR", "design-plan": "ERROR"}
+        },
+        {
+          "code": "SECTION-ACCEPTANCE",
+          "name": "异常与验收",
+          "aliases": ["验收标准", "异常处理与验收", "状态、异常与验收", "验收标准与效果指标"],
+          "severity": {"draft": "WARNING", "review": "ERROR", "design-plan": "ERROR"}
+        },
+        {
+          "code": "SECTION-REVIEW",
+          "name": "评审记录",
+          "aliases": ["评审记录", "评审与交接", "评审结果"],
+          "severity": {"draft": "INFO", "review": "WARNING", "design-plan": "ERROR"}
+        }
+      ]
+    },
+    "feature-spec": {
+      "display_name": "Feature Spec",
+      "detect_terms": ["Feature Spec", "规范性需求", "双向追踪矩阵", "Test / Eval", "可进入 Design/Plan"],
+      "sections": [
+        {
+          "code": "SECTION-METADATA",
+          "name": "元数据与就绪结论",
+          "aliases": ["元数据与就绪结论", "元数据", "来源与就绪状态"],
+          "severity": {"draft": "ERROR", "review": "ERROR", "design-plan": "ERROR"}
+        },
+        {
+          "code": "SECTION-INTENT",
+          "name": "产品意图",
+          "aliases": ["产品意图", "问题与目标", "目标与范围"],
+          "severity": {"draft": "WARNING", "review": "ERROR", "design-plan": "ERROR"}
+        },
+        {
+          "code": "SECTION-SCOPE",
+          "name": "范围",
+          "aliases": ["范围", "范围与非目标"],
+          "severity": {"draft": "WARNING", "review": "ERROR", "design-plan": "ERROR"}
+        },
+        {
+          "code": "SECTION-SCENARIOS",
+          "name": "用户场景",
+          "aliases": ["用户场景", "业务场景", "使用场景"],
+          "severity": {"draft": "WARNING", "review": "WARNING", "design-plan": "ERROR"}
+        },
+        {
+          "code": "SECTION-REQUIREMENTS",
+          "name": "规范性需求",
+          "aliases": ["规范性需求", "产品需求", "功能需求"],
+          "severity": {"draft": "ERROR", "review": "ERROR", "design-plan": "ERROR"}
+        },
+        {
+          "code": "SECTION-TRACEABILITY",
+          "name": "双向追踪矩阵",
+          "aliases": ["双向追踪矩阵", "追踪矩阵", "需求追踪"],
+          "severity": {"draft": "WARNING", "review": "ERROR", "design-plan": "ERROR"}
+        }
+      ]
+    }
+  },
+  "status_terms": [
+    {"term": "转换阻塞", "stage": "draft"},
+    {"term": "需求草案", "stage": "draft"},
+    {"term": "待业务确认", "stage": "draft"},
+    {"term": "评审用 Spec", "stage": "review"},
+    {"term": "待研发评审", "stage": "review"},
+    {"term": "初次封版", "stage": "review"},
+    {"term": "评审版", "stage": "review"},
+    {"term": "方案评审中", "stage": "review"},
+    {"term": "验证中", "stage": "review"},
+    {"term": "可进入 Design/Plan", "stage": "design-plan"},
+    {"term": "评审后封版", "stage": "design-plan"},
+    {"term": "交接版", "stage": "design-plan"},
+    {"term": "已确认", "stage": "design-plan"}
+  ],
+  "placeholder_literals": ["[TODO", "TODO:", "FIXME", "TBD", "TBC", "???", "{{", "待补充", "待填写", "待提供", "XXX", "YYYY-MM-DD"],
+  "placeholder_angle_terms": ["名称", "内容", "路径", "链接", "版本", "来源", "编号", "角色", "问题", "目标", "条件", "行为", "结果", "状态", "证据"],
+  "fuzzy_quality_terms": ["回答准确", "准确率高", "更准确", "效果好", "自然流畅", "响应快速", "高质量", "功能正常"],
+  "uncertainty_markers": ["OQ-", "待确认", "待定义", "待定", "口径", "判定规则", "采集计划"],
+  "measure_markers": ["%", "≤", "≥", "<=", ">=", "秒", "分钟", "小时", "次/", "错误数", "成功率"],
+  "premature_claims": ["研发已评审通过", "技术方案已通过", "已确认可开发", "可直接开发", "已完成研发评审"],
+  "negation_markers": ["不得", "不能", "不代表", "尚未", "未通过", "没有"],
+  "meta_phrases": ["值得注意的是", "需要指出的是", "从某种意义上说", "本文档如何维护", "评审后再补充", "尚未形成开发决定"],
+  "generic_phrases": ["全面提升", "赋能业务", "形成闭环", "沿用现状", "后续确认"]
+}

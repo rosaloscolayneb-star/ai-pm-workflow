@@ -1,0 +1,4 @@
+interface:
+  display_name: "AI PM Workflow"
+  short_description: "统一需求、评审、设计、研发交接与多窗口协作"
+  default_prompt: "使用 $ai-pm-workflow 读取当前项目材料，判断阶段、门禁和一个下一主动作。"

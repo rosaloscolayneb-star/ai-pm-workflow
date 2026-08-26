@@ -1,0 +1,298 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "pm-doc-guard/sdd-route-schema.json",
+  "title": "SDD Route CLI Output",
+  "oneOf": [
+    {"$ref": "#/$defs/routeResult"},
+    {"$ref": "#/$defs/toolError"},
+    {"$ref": "#/$defs/selfTestResult"}
+  ],
+  "$defs": {
+    "artifactName": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+    },
+    "sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "delivery": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status", "pattern", "engine", "persistence", "required_artifacts"],
+      "properties": {
+        "status": {"enum": ["SELECTED", "PROVISIONAL"]},
+        "pattern": {"enum": ["DIRECT_PATCH", "COMPACT_SPEC", "CHANGE_DELTA", "FEATURE_FULL", "CONTRACT_FIRST"]},
+        "engine": {"enum": ["NONE", "NATIVE_MARKDOWN", "OPENSPEC", "SPEC_KIT", "PROJECT_NATIVE"]},
+        "persistence": {"enum": ["NONE", "CHANGE_DELTA", "FLOW_FORWARD", "LIVING_SPEC", "FLOW_BACK"]},
+        "required_artifacts": {
+          "type": "array",
+          "items": {"$ref": "#/$defs/artifactName"},
+          "uniqueItems": true
+        }
+      }
+    },
+    "inputSummary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "intent_count", "cohesive", "project_state", "existing_engine", "existing_persistence",
+        "existing_spec_baseline", "change_kind", "scope", "contract_surface", "migration",
+        "output_determinism", "action_effect", "sensitive_high_impact", "has_pm_artifact",
+        "source_readiness", "uses_ai"
+      ],
+      "properties": {
+        "intent_count": {"type": "integer", "minimum": 1},
+        "cohesive": {"enum": ["yes", "no", "unknown"]},
+        "project_state": {"enum": ["greenfield", "brownfield", "unknown"]},
+        "existing_engine": {"enum": ["none", "native-markdown", "openspec", "spec-kit", "project-native", "unknown"]},
+        "existing_persistence": {"enum": ["none", "change-delta", "flow-forward", "living-spec", "flow-back", "unknown"]},
+        "existing_spec_baseline": {"enum": ["yes", "no", "unknown"]},
+        "change_kind": {"enum": ["no-behavior-change", "behavior-change", "unknown"]},
+        "scope": {"enum": ["local", "cross-module", "cross-repo", "system", "unknown"]},
+        "contract_surface": {"enum": ["none", "local-private", "shared-api", "public-api", "event-contract", "persisted-data-schema", "unknown"]},
+        "migration": {"enum": ["yes", "no", "unknown"]},
+        "output_determinism": {"enum": ["deterministic", "probabilistic", "mixed", "unknown"]},
+        "action_effect": {"enum": ["none", "read-only", "reversible-write", "irreversible-or-high-impact", "unknown"]},
+        "sensitive_high_impact": {"enum": ["yes", "no", "unknown"]},
+        "has_pm_artifact": {"enum": ["yes", "no"]},
+        "source_readiness": {"enum": ["review-only", "design-plan-ready", "unknown"]},
+        "uses_ai": {"enum": ["yes", "no", "unknown"]}
+      }
+    },
+    "artifactIntegrityItem": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["path", "sha256", "bytes", "format"],
+      "properties": {
+        "path": {"type": "string", "minLength": 1},
+        "sha256": {"$ref": "#/$defs/sha256"},
+        "bytes": {"type": "integer", "minimum": 32},
+        "format": {"enum": ["md", "markdown", "json", "yaml", "yml", "toml", "txt"]}
+      }
+    },
+    "artifactGateFile": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "gate_schema_version", "tool", "result", "exit_code", "transition_eligible",
+        "human_approval_required", "artifact_sha256"
+      ],
+      "properties": {
+        "gate_schema_version": {"const": "1.0.0"},
+        "tool": {"const": "sdd-artifact-gate"},
+        "result": {"const": "PASS_MACHINE_CHECK"},
+        "exit_code": {"const": 0},
+        "transition_eligible": {"const": true},
+        "human_approval_required": {"const": false},
+        "artifact_sha256": {
+          "type": "object",
+          "minProperties": 1,
+          "propertyNames": {"type": "string", "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"},
+          "additionalProperties": {"type": "string", "pattern": "^[a-f0-9]{64}$"}
+        }
+      }
+    },
+    "gateEvidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "path", "result", "gate_schema_version", "tool", "declared_result",
+        "exit_code_valid", "transition_eligible", "human_approval_required",
+        "covered_artifacts", "reason_codes"
+      ],
+      "properties": {
+        "path": {"type": "string", "minLength": 1},
+        "result": {"enum": ["PASSED", "FAILED"]},
+        "gate_schema_version": {},
+        "tool": {},
+        "declared_result": {},
+        "exit_code_valid": {"type": "boolean"},
+        "transition_eligible": {"type": "boolean"},
+        "human_approval_required": {"type": "boolean"},
+        "covered_artifacts": {
+          "type": "array",
+          "items": {"$ref": "#/$defs/artifactName"},
+          "uniqueItems": true
+        },
+        "reason_codes": {
+          "type": "array",
+          "items": {"type": "string", "minLength": 1},
+          "uniqueItems": true
+        }
+      },
+      "allOf": [
+        {
+          "if": {"properties": {"result": {"const": "PASSED"}}, "required": ["result"]},
+          "then": {
+            "properties": {
+              "gate_schema_version": {"const": "1.0.0"},
+              "tool": {"const": "sdd-artifact-gate"},
+              "declared_result": {"const": "PASS_MACHINE_CHECK"},
+              "exit_code_valid": {"const": true},
+              "transition_eligible": {"const": true},
+              "human_approval_required": {"const": false},
+              "covered_artifacts": {"minItems": 1},
+              "reason_codes": {"maxItems": 0}
+            }
+          }
+        }
+      ]
+    },
+    "routeResult": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "route_schema_version", "tool_version", "verified_at", "decision", "goal",
+        "source_readiness", "input_summary", "delivery", "validation_tracks", "reason_codes",
+        "evidence_refs", "rejected_evidence_refs", "artifact_readiness", "artifact_evidence",
+        "artifact_integrity", "quality_gate_evidence", "rejected_artifact_refs",
+        "rejected_quality_gate_refs", "readiness_issues", "unresolved_fields", "human_gates",
+        "implementation_allowed", "next_action", "constraints"
+      ],
+      "properties": {
+        "route_schema_version": {"const": "2.1.0"},
+        "tool_version": {"const": "2.1.0"},
+        "verified_at": {"type": "string", "format": "date"},
+        "decision": {"enum": ["SELECTED", "NEEDS_EVIDENCE", "SPLIT_REQUIRED"]},
+        "goal": {"type": "string"},
+        "source_readiness": {"enum": ["REVIEW_ONLY", "DESIGN_PLAN_READY", "UNKNOWN", "NOT_APPLICABLE"]},
+        "input_summary": {"$ref": "#/$defs/inputSummary"},
+        "delivery": {"$ref": "#/$defs/delivery"},
+        "validation_tracks": {
+          "type": "array",
+          "minItems": 1,
+          "items": {"enum": ["DOC_INTEGRITY", "DETERMINISTIC_TEST", "CONTRACT_COMPATIBILITY", "PROBABILISTIC_EVAL", "SAFETY_CONTROL"]},
+          "uniqueItems": true
+        },
+        "reason_codes": {
+          "type": "array",
+          "minItems": 1,
+          "items": {"type": "string", "pattern": "^[A-Z][A-Z0-9_]+$"},
+          "uniqueItems": true
+        },
+        "evidence_refs": {"type": "array", "items": {"type": "string", "minLength": 1}, "uniqueItems": true},
+        "rejected_evidence_refs": {"type": "array", "items": {"type": "string", "minLength": 1}, "uniqueItems": true},
+        "artifact_readiness": {"enum": ["NOT_APPLICABLE", "NOT_READY", "INCOMPLETE", "VERIFIED"]},
+        "artifact_evidence": {
+          "type": "object",
+          "propertyNames": {"$ref": "#/$defs/artifactName"},
+          "additionalProperties": {"type": "string", "minLength": 1}
+        },
+        "artifact_integrity": {
+          "type": "object",
+          "propertyNames": {"$ref": "#/$defs/artifactName"},
+          "additionalProperties": {"$ref": "#/$defs/artifactIntegrityItem"}
+        },
+        "quality_gate_evidence": {"type": "array", "items": {"$ref": "#/$defs/gateEvidence"}, "uniqueItems": true},
+        "rejected_artifact_refs": {"type": "array", "items": {"type": "string", "minLength": 1}, "uniqueItems": true},
+        "rejected_quality_gate_refs": {"type": "array", "items": {"type": "string", "minLength": 1}, "uniqueItems": true},
+        "readiness_issues": {"type": "array", "items": {"type": "string", "minLength": 1}, "uniqueItems": true},
+        "unresolved_fields": {"type": "array", "items": {"type": "string", "minLength": 1}, "uniqueItems": true},
+        "human_gates": {"type": "array", "items": {"type": "string", "minLength": 1}, "uniqueItems": true},
+        "implementation_allowed": {"type": "boolean"},
+        "next_action": {"type": "string", "minLength": 1},
+        "constraints": {"type": "array", "items": {"type": "string", "minLength": 1}, "minItems": 1, "uniqueItems": true}
+      },
+      "allOf": [
+        {
+          "if": {"properties": {"decision": {"const": "SELECTED"}}, "required": ["decision"]},
+          "then": {
+            "properties": {
+              "delivery": {"properties": {"status": {"const": "SELECTED"}}},
+              "unresolved_fields": {"maxItems": 0}
+            }
+          },
+          "else": {
+            "properties": {
+              "delivery": {"properties": {"status": {"const": "PROVISIONAL"}}},
+              "implementation_allowed": {"const": false}
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {"delivery": {"properties": {"pattern": {"const": "DIRECT_PATCH"}}, "required": ["pattern"]}},
+            "required": ["delivery"]
+          },
+          "then": {
+            "properties": {
+              "delivery": {
+                "properties": {
+                  "engine": {"const": "NONE"},
+                  "persistence": {"const": "NONE"},
+                  "required_artifacts": {"maxItems": 0}
+                }
+              },
+              "artifact_readiness": {"const": "NOT_APPLICABLE"}
+            }
+          },
+          "else": {
+            "properties": {
+              "delivery": {"properties": {"required_artifacts": {"minItems": 1}}},
+              "implementation_allowed": {"const": false}
+            }
+          }
+        },
+        {
+          "if": {"properties": {"artifact_readiness": {"const": "VERIFIED"}}, "required": ["artifact_readiness"]},
+          "then": {
+            "properties": {
+              "artifact_evidence": {"minProperties": 1},
+              "artifact_integrity": {"minProperties": 1},
+              "quality_gate_evidence": {
+                "minItems": 1,
+                "items": {"allOf": [{"$ref": "#/$defs/gateEvidence"}, {"properties": {"result": {"const": "PASSED"}}}]}
+              },
+              "readiness_issues": {"maxItems": 0},
+              "implementation_allowed": {"const": false}
+            }
+          }
+        },
+        {
+          "if": {"properties": {"implementation_allowed": {"const": true}}, "required": ["implementation_allowed"]},
+          "then": {
+            "properties": {
+              "decision": {"const": "SELECTED"},
+              "delivery": {"properties": {"pattern": {"const": "DIRECT_PATCH"}}},
+              "artifact_readiness": {"const": "NOT_APPLICABLE"},
+              "human_gates": {"maxItems": 0}
+            }
+          }
+        }
+      ]
+    },
+    "toolError": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["route_schema_version", "tool_version", "result", "exit_code", "error"],
+      "properties": {
+        "route_schema_version": {"const": "2.1.0"},
+        "tool_version": {"const": "2.1.0"},
+        "result": {"const": "TOOL_ERROR"},
+        "exit_code": {"const": 2},
+        "error": {"type": "string", "minLength": 1}
+      }
+    },
+    "selfTestResult": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["route_schema_version", "tool_version", "result", "exit_code", "checks", "failures"],
+      "properties": {
+        "route_schema_version": {"const": "2.1.0"},
+        "tool_version": {"const": "2.1.0"},
+        "result": {"enum": ["SELF_TEST_PASSED", "SELF_TEST_FAILED"]},
+        "exit_code": {"enum": [0, 2]},
+        "checks": {"type": "integer", "minimum": 1},
+        "failures": {"type": "array", "items": {"type": "string", "minLength": 1}, "uniqueItems": true}
+      },
+      "allOf": [
+        {
+          "if": {"properties": {"result": {"const": "SELF_TEST_PASSED"}}, "required": ["result"]},
+          "then": {"properties": {"exit_code": {"const": 0}, "failures": {"maxItems": 0}}},
+          "else": {"properties": {"exit_code": {"const": 2}, "failures": {"minItems": 1}}}
+        }
+      ]
+    }
+  }
+}

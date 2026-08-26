@@ -1,0 +1,4 @@
+interface:
+  display_name: "飞书与个人知识库同步"
+  short_description: "把公司版本同步到飞书，并将脱敏后的个人经验沉淀到 Obsidian"
+  default_prompt: "使用 $sync-pm-knowledge 把这份材料同步到飞书，并将脱敏后的个人经验保存到 Obsidian。"

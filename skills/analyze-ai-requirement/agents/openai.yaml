@@ -1,0 +1,4 @@
+interface:
+  display_name: "需求分析与分流"
+  short_description: "判断交付主体、最小验证范围与建议PRD阶段"
+  default_prompt: "使用 $analyze-ai-requirement 分析业务需求，判断交付主体、最小验证方案和下一份PRD的文档阶段。"

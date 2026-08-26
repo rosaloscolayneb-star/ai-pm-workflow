@@ -1,0 +1,4 @@
+interface:
+  display_name: "PM 文档守门"
+  short_description: "检查 PM 文档门禁，并按任务目标推荐 SDD 路径"
+  default_prompt: "使用 $pm-doc-guard 检查这份产品文档，并在适用时按任务目标选择 SDD 交付模式与验证轨道。"

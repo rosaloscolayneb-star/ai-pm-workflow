@@ -1,0 +1,4 @@
+interface:
+  display_name: "PRD 转可执行规格"
+  short_description: "把已评审 PRD 转换为可追踪、可测试的 Feature Spec"
+  default_prompt: "使用 $prd-to-spec 将这份 PRD 转为可供研发规划和测试承接的 Feature Spec。"

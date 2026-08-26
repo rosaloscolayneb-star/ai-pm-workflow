@@ -1,0 +1,161 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "pm-doc-guard/lint-result-schema.json",
+  "title": "PM Document Guard Result",
+  "oneOf": [
+    {"$ref": "#/$defs/lintResult"},
+    {"$ref": "#/$defs/toolError"},
+    {"$ref": "#/$defs/selfTestResult"}
+  ],
+  "$defs": {
+    "finding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["severity", "code", "message"],
+      "properties": {
+        "severity": {"enum": ["ERROR", "WARNING", "INFO"]},
+        "code": {"type": "string", "pattern": "^[A-Z][A-Z0-9-]+$"},
+        "message": {"type": "string", "minLength": 1},
+        "line": {"type": "integer", "minimum": 1},
+        "suggestion": {"type": "string", "minLength": 1}
+      }
+    },
+    "summary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["ERROR", "WARNING", "INFO"],
+      "properties": {
+        "ERROR": {"type": "integer", "minimum": 0},
+        "WARNING": {"type": "integer", "minimum": 0},
+        "INFO": {"type": "integer", "minimum": 0}
+      }
+    },
+    "lintResult": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version", "tool_version", "contract_version", "ruleset_sha256",
+        "document", "document_type", "target_stage", "strict", "detected_status",
+        "detected_stage", "result", "machine_gate_result", "exit_code",
+        "transition_eligible", "human_approval_required", "summary", "findings", "disclaimer"
+      ],
+      "properties": {
+        "schema_version": {"const": "1.0"},
+        "tool_version": {"const": "2.0.0"},
+        "contract_version": {"type": "string", "pattern": "^\\d+\\.\\d+\\.\\d+$"},
+        "ruleset_sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+        "document": {"type": "string", "minLength": 1},
+        "document_type": {"type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$"},
+        "target_stage": {"enum": ["draft", "review", "design-plan"]},
+        "strict": {"type": "boolean"},
+        "detected_status": {"type": ["string", "null"]},
+        "detected_stage": {"enum": ["draft", "review", "design-plan", null]},
+        "result": {"enum": ["BLOCKED", "PASS_WITH_WARNINGS", "PASS_MACHINE_CHECK"]},
+        "machine_gate_result": {"enum": ["BLOCKED", "PASS_WITH_WARNINGS", "PASS_MACHINE_CHECK"]},
+        "exit_code": {"enum": [0, 1, 2]},
+        "transition_eligible": {"type": "boolean"},
+        "human_approval_required": {"type": "boolean"},
+        "summary": {"$ref": "#/$defs/summary"},
+        "findings": {"type": "array", "items": {"$ref": "#/$defs/finding"}},
+        "disclaimer": {"type": "string", "minLength": 1}
+      },
+      "allOf": [
+        {
+          "if": {"properties": {"result": {"const": "BLOCKED"}}, "required": ["result"]},
+          "then": {
+            "properties": {
+              "machine_gate_result": {"const": "BLOCKED"},
+              "exit_code": {"enum": [1, 2]},
+              "summary": {"properties": {"ERROR": {"minimum": 1}}},
+              "transition_eligible": {"const": false}
+            },
+            "allOf": [
+              {
+                "if": {"properties": {"exit_code": {"const": 2}}, "required": ["exit_code"]},
+                "then": {
+                  "properties": {
+                    "findings": {"contains": {"properties": {"code": {"const": "DOC-TYPE-AMBIGUOUS"}}, "required": ["code"]}}
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "if": {"properties": {"result": {"const": "PASS_MACHINE_CHECK"}}, "required": ["result"]},
+          "then": {
+            "properties": {
+              "machine_gate_result": {"const": "PASS_MACHINE_CHECK"},
+              "exit_code": {"const": 0},
+              "summary": {"properties": {"ERROR": {"const": 0}, "WARNING": {"const": 0}}}
+            }
+          }
+        },
+        {
+          "if": {"properties": {"result": {"const": "PASS_WITH_WARNINGS"}}, "required": ["result"]},
+          "then": {
+            "properties": {
+              "machine_gate_result": {"const": "PASS_WITH_WARNINGS"},
+              "summary": {"properties": {"ERROR": {"const": 0}, "WARNING": {"minimum": 1}}}
+            },
+            "allOf": [
+              {
+                "if": {"properties": {"strict": {"const": true}}, "required": ["strict"]},
+                "then": {"properties": {"exit_code": {"const": 1}, "transition_eligible": {"const": false}}},
+                "else": {"properties": {"exit_code": {"const": 0}}}
+              }
+            ]
+          }
+        },
+        {
+          "if": {"properties": {"target_stage": {"enum": ["review", "design-plan"]}}, "required": ["target_stage"]},
+          "then": {"properties": {"human_approval_required": {"const": true}}},
+          "else": {"properties": {"human_approval_required": {"const": false}}}
+        },
+        {
+          "if": {"properties": {"transition_eligible": {"const": true}}, "required": ["transition_eligible"]},
+          "then": {
+            "properties": {
+              "exit_code": {"const": 0},
+              "result": {"enum": ["PASS_MACHINE_CHECK", "PASS_WITH_WARNINGS"]}
+            }
+          }
+        }
+      ]
+    },
+    "toolError": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schema_version", "tool_version", "result", "exit_code", "error"],
+      "properties": {
+        "schema_version": {"const": "1.0"},
+        "tool_version": {"const": "2.0.0"},
+        "contract_version": {"type": ["string", "null"]},
+        "result": {"const": "TOOL_ERROR"},
+        "exit_code": {"const": 2},
+        "error": {"type": "string", "minLength": 1}
+      }
+    },
+    "selfTestResult": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schema_version", "tool_version", "contract_version", "result", "exit_code", "checks", "failures"],
+      "properties": {
+        "schema_version": {"const": "1.0"},
+        "tool_version": {"const": "2.0.0"},
+        "contract_version": {"type": "string", "pattern": "^\\d+\\.\\d+\\.\\d+$"},
+        "result": {"enum": ["SELF_TEST_PASSED", "SELF_TEST_FAILED"]},
+        "exit_code": {"enum": [0, 2]},
+        "checks": {"type": "integer", "minimum": 1},
+        "failures": {"type": "array", "items": {"type": "string", "minLength": 1}, "uniqueItems": true}
+      },
+      "allOf": [
+        {
+          "if": {"properties": {"result": {"const": "SELF_TEST_PASSED"}}, "required": ["result"]},
+          "then": {"properties": {"exit_code": {"const": 0}, "failures": {"maxItems": 0}}},
+          "else": {"properties": {"exit_code": {"const": 2}, "failures": {"minItems": 1}}}
+        }
+      ]
+    }
+  }
+}
